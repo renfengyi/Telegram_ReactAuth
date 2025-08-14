@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<title>Telegram Auth Callback</title>
+</head>
+<body>
+<script>
+(function () {
+	function parseAuth() {
+		var query = location.search.slice(1);
+		var params = new URLSearchParams(query);
+		var raw = params.get('tgAuthResult') || params.get('auth_result');
+		try {
+			var data = raw ? JSON.parse(raw) : null;
+			return data || null;
+		} catch (e) {
+			return null;
+		}
+	}
+	var authData = parseAuth();
+	var payload = { type: 'telegram_auth_success', auth_data: authData };
+	
+	try {
+		window.opener && window.opener.postMessage(payload, window.location.origin);
+	} catch (e) {}
+	
+	try {
+		localStorage.setItem('telegram_auth_result', JSON.stringify(payload));
+	} catch (e) {}
+	
+	setTimeout(function(){ window.close(); }, 80);
+})();
+</script>
+<p>正在完成登录...</p>
+</body>
+</html> 
